@@ -46,23 +46,12 @@ Aplicação web completa desenvolvida em Flask para análise exploratória de da
 
 ### Passos
 
-1. **Clonar/baixar o projeto**
-```powershell
-cd c:\Users\joaobarp\Desktop\trabfinal
-```
-
-2. **Criar ambiente virtual (recomendado)**
-```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-```
-
-3. **Instalar dependências**
+1. **Instalar dependências**
 ```powershell
 pip install -r requirements.txt
 ```
 
-## Executar a Aplicação
+2. **Executar a Aplicação**
 
 ### Modo Desenvolvimento
 ```powershell
@@ -70,12 +59,6 @@ python app.py
 ```
 
 A aplicação estará disponível em: **http://localhost:5000**
-
-### Modo Produção (usando Waitress)
-```powershell
-pip install waitress
-waitress-serve --host=0.0.0.0 --port=5000 app:app
-```
 
 ## Estrutura do Projeto
 
@@ -170,25 +153,9 @@ trabfinal/
 - `DELETE /api/models/<nome>/delete` - Deletar modelo
 - `POST /api/predict` - Fazer predições
 
-## Solução de Problemas
+## Colaboradores
+- Barbara Borges Woitas - RGM 28927940
+- Guilherme Ramos de Oliveira - RGM 30309751
+- João Adolfo Bonato - RGM 31338321
+- João Arthur Barp Begnini - RGM 29462860
 
-### Erro ao instalar dependências
-```powershell
-pip install --upgrade pip
-pip install -r requirements.txt --no-cache-dir
-```
-
-### Porta 5000 em uso
-Altere a porta em `app.py`:
-```python
-app.run(host='0.0.0.0', port=8000, debug=True)
-```
-
-### Erro de memória com datasets grandes
-Aumente o limite de memória ou reduza o tamanho do dataset.
-
-## Licença
-Este projeto foi desenvolvido para fins educacionais.
-
-## Autor
-João Barp - 2025

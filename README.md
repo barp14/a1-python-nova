@@ -40,12 +40,6 @@ Aplicação web completa desenvolvida em Flask para análise exploratória de da
 
 ## Instalação
 
-### Pré-requisitos
-- Python 3.8 ou superior
-- pip
-
-### Passos
-
 1. **Instalar dependências**
 ```powershell
 pip install -r requirements.txt
@@ -57,8 +51,6 @@ pip install -r requirements.txt
 ```powershell
 python app.py
 ```
-
-A aplicação estará disponível em: **http://localhost:5000**
 
 ## Estrutura do Projeto
 

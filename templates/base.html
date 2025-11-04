@@ -6,256 +6,46 @@
     <title>{% block title %}ML Studio{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        * {
-            font-family: 'Poppins', sans-serif;
-        }
-        
         body {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-            background-attachment: fixed;
-            overflow-x: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fa;
         }
         
-        /* Navbar moderna e glassmorphic */
         .navbar {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-            padding: 1rem 0;
+            background: #fff;
+            border-bottom: 1px solid #dee2e6;
         }
         
         .navbar-brand {
-            font-weight: 700;
-            font-size: 1.5rem;
-            color: #fff !important;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-            transition: all 0.3s ease;
-        }
-        
-        .navbar-brand:hover {
-            transform: scale(1.05);
-            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
-        }
-        
-        .navbar-brand i {
-            font-size: 1.8rem;
-            margin-right: 0.5rem;
-            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+            font-weight: 600;
+            color: #212529 !important;
         }
         
         .nav-link {
-            color: rgba(255, 255, 255, 0.9) !important;
+            color: #6c757d !important;
             font-weight: 500;
-            padding: 0.5rem 1rem !important;
-            margin: 0 0.2rem;
-            border-radius: 10px;
-            transition: all 0.3s ease;
-            position: relative;
         }
         
-        .nav-link:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: translateY(-2px);
-            color: #fff !important;
+        .nav-link:hover, .nav-link.active {
+            background: #e9ecef;
+            color: #212529 !important;
         }
         
-        .nav-link.active {
-            background: rgba(255, 255, 255, 0.25);
-            font-weight: 600;
-        }
-        
-        .container {
-            margin-top: 2rem;
-            margin-bottom: 2rem;
-        }
-        
-        /* Cards com glassmorphism */
         .card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
-            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-            overflow: hidden;
-        }
-        
-        .card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.25);
+            border: 1px solid #dee2e6;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         }
         
         .card-header {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-            border: none;
-            padding: 1.5rem;
+            background: #f8f9fa;
             font-weight: 600;
-            font-size: 1.25rem;
         }
         
-        .card-body {
-            padding: 2rem;
-        }
-        
-        /* Botões modernos e vibrantes */
-        .btn {
-            border-radius: 12px;
-            padding: 0.75rem 1.5rem;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            border: none;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .btn::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3);
-            transform: translate(-50%, -50%);
-            transition: width 0.6s, height 0.6s;
-        }
-        
-        .btn:hover::before {
-            width: 300px;
-            height: 300px;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-        
-        .btn-primary:hover {
-            background: linear-gradient(135deg, #764ba2, #667eea);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
-            transform: translateY(-2px);
-        }
-        
-        .btn-success {
-            background: linear-gradient(135deg, #11998e, #38ef7d);
-            box-shadow: 0 4px 15px rgba(56, 239, 125, 0.4);
-        }
-        
-        .btn-success:hover {
-            background: linear-gradient(135deg, #38ef7d, #11998e);
-            box-shadow: 0 6px 20px rgba(56, 239, 125, 0.6);
-            transform: translateY(-2px);
-        }
-        
-        .btn-danger {
-            background: linear-gradient(135deg, #eb3349, #f45c43);
-            box-shadow: 0 4px 15px rgba(235, 51, 73, 0.4);
-        }
-        
-        .btn-danger:hover {
-            background: linear-gradient(135deg, #f45c43, #eb3349);
-            box-shadow: 0 6px 20px rgba(235, 51, 73, 0.6);
-            transform: translateY(-2px);
-        }
-        
-        .btn-info {
-            background: linear-gradient(135deg, #4facfe, #00f2fe);
-            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
-        }
-        
-        .btn-info:hover {
-            background: linear-gradient(135deg, #00f2fe, #4facfe);
-            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.6);
-            transform: translateY(-2px);
-        }
-        
-        .btn-warning {
-            background: linear-gradient(135deg, #f093fb, #f5576c);
-            box-shadow: 0 4px 15px rgba(240, 147, 251, 0.4);
-            color: white;
-        }
-        
-        .btn-warning:hover {
-            background: linear-gradient(135deg, #f5576c, #f093fb);
-            box-shadow: 0 6px 20px rgba(240, 147, 251, 0.6);
-            transform: translateY(-2px);
-        }
-        
-        /* Input fields modernos */
-        .form-control, .form-select {
-            border-radius: 12px;
-            border: 2px solid rgba(102, 126, 234, 0.2);
-            padding: 0.75rem 1rem;
-            transition: all 0.3s ease;
-        }
-        
-        .form-control:focus, .form-select:focus {
-            border-color: #667eea;
-            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
-        }
-        
-        /* Labels */
-        .form-label {
-            font-weight: 600;
-            color: #2d3748;
-            margin-bottom: 0.5rem;
-        }
-        
-        /* Alerts modernos */
-        .alert {
-            border-radius: 15px;
-            border: none;
-            padding: 1rem 1.5rem;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            animation: slideInDown 0.5s ease;
-        }
-        
-        @keyframes slideInDown {
-            from {
-                transform: translateY(-100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-        
-        .alert-success {
-            background: linear-gradient(135deg, #11998e, #38ef7d);
-            color: white;
-        }
-        
-        .alert-danger {
-            background: linear-gradient(135deg, #eb3349, #f45c43);
-            color: white;
-        }
-        
-        .alert-info {
-            background: linear-gradient(135deg, #4facfe, #00f2fe);
-            color: white;
-        }
-        
-        /* Loading spinner moderno */
-        .spinner-border {
-            width: 3rem;
-            height: 3rem;
-            border-width: 0.3rem;
-        }
-        
-        /* Loading local (dentro de cards) */
         .loading {
             display: none;
             text-align: center;
-            padding: 3rem;
+            padding: 2rem;
         }
         
         .loading-overlay {
@@ -264,300 +54,121 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(102, 126, 234, 0.9);
-            backdrop-filter: blur(10px);
+            background: rgba(0,0,0,0.5);
             display: flex;
             justify-content: center;
             align-items: center;
             z-index: 9999;
-            animation: fadeIn 0.3s ease;
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        
-        /* Tables modernas */
-        .table {
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-        }
-        
-        .table thead {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            color: white;
-        }
-        
-        .table tbody tr {
-            transition: all 0.3s ease;
-        }
-        
-        .table tbody tr:hover {
-            background: rgba(102, 126, 234, 0.1);
-            transform: scale(1.01);
-        }
-        
-        /* Badge moderno */
-        .badge {
-            border-radius: 8px;
-            padding: 0.5rem 1rem;
-            font-weight: 600;
-        }
-        
-        /* Feature cards na home */
-        .feature-card {
-            background: white;
-            border-radius: 20px;
-            padding: 2rem;
-            text-align: center;
-            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
-            cursor: pointer;
-            border: 2px solid transparent;
-        }
-        
-        .feature-card:hover {
-            transform: translateY(-15px) scale(1.05);
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
-            border-color: #667eea;
-        }
-        
-        .feature-card i {
-            font-size: 3rem;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 1rem;
-        }
-        
-        .feature-card h3 {
-            font-weight: 700;
-            color: #2d3748;
-            margin-bottom: 0.5rem;
-        }
-        
-        .feature-card p {
-            color: #718096;
-        }
-        
-        /* Scrollbar personalizada */
-        ::-webkit-scrollbar {
-            width: 10px;
-        }
-        
-        ::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.1);
-        }
-        
-        ::-webkit-scrollbar-thumb {
-            background: linear-gradient(135deg, #667eea, #764ba2);
-            border-radius: 10px;
-        }
-        
-        ::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(135deg, #764ba2, #667eea);
         }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg">
         <div class="container-fluid">
-            <a class="navbar-brand" href="/">
-                <i class="bi bi-rocket-takeoff-fill"></i>
-                ML Studio
-            </a>
+            <a class="navbar-brand" href="/"><i class="bi bi-graph-up"></i> ML Studio</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/">
-                            <i class="bi bi-house-fill"></i> Início
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/data">
-                            <i class="bi bi-table"></i> Dados
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/visualizations">
-                            <i class="bi bi-graph-up"></i> Visualizações
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/ml">
-                            <i class="bi bi-cpu-fill"></i> Machine Learning
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/models">
-                            <i class="bi bi-box-seam"></i> Modelos
-                        </a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house"></i> Início</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/data"><i class="bi bi-table"></i> Dados</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/visualizations"><i class="bi bi-bar-chart"></i> Gráficos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/ml"><i class="bi bi-cpu"></i> ML</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/models"><i class="bi bi-folder"></i> Modelos</a></li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <!-- Main Content -->
-    <div class="container">
+    <div class="container py-4">
         {% block content %}{% endblock %}
     </div>
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <!-- Plotly -->
-    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js" charset="utf-8"></script>
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
     <script>
-        // Fallback para Plotly
         if (typeof Plotly === 'undefined') {
-            const script = document.createElement('script');
-            script.src = 'https://unpkg.com/plotly.js@2.26.0/dist/plotly.min.js';
-            script.onload = () => console.log('Plotly carregado do fallback');
-            document.head.appendChild(script);
+            const s = document.createElement('script');
+            s.src = 'https://unpkg.com/plotly.js@2.26.0/dist/plotly.min.js';
+            document.head.appendChild(s);
         }
-    </script>
-    
-    <script>
-        // Marcar link ativo na navbar
+        
         const currentPath = window.location.pathname;
         document.querySelectorAll('.nav-link').forEach(link => {
-            if (link.getAttribute('href') === currentPath) {
-                link.classList.add('active');
-            }
+            if (link.getAttribute('href') === currentPath) link.classList.add('active');
         });
         
-        // Função para mostrar loading
-        function showLoading(elementIdOrMessage = 'Carregando...') {
-            // Se for um ID de elemento, mostra spinner nele
-            const element = document.getElementById(elementIdOrMessage);
-            if (element) {
-                element.style.display = 'block';
-                return;
-            }
-            
-            // Caso contrário, mostra overlay global
+        function showLoading(id = 'Carregando...') {
+            const el = document.getElementById(id);
+            if (el) { el.style.display = 'block'; return; }
             const overlay = document.createElement('div');
             overlay.className = 'loading-overlay';
             overlay.id = 'loadingOverlay';
-            overlay.innerHTML = `
-                <div class="text-center">
-                    <div class="spinner-border text-light mb-3" role="status"></div>
-                    <p class="text-white fs-5 fw-bold">${elementIdOrMessage}</p>
-                </div>
-            `;
+            overlay.innerHTML = '<div class="spinner-border text-light"></div>';
             document.body.appendChild(overlay);
         }
         
-        // Função para esconder loading
-        function hideLoading(elementId = null) {
-            // Se for um ID específico, esconde esse elemento
-            if (elementId) {
-                const element = document.getElementById(elementId);
-                if (element) {
-                    element.style.display = 'none';
-                }
+        function hideLoading(id = null) {
+            if (id) {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
                 return;
             }
-            
-            // Caso contrário, remove overlay global
             const overlay = document.getElementById('loadingOverlay');
-            if (overlay) {
-                overlay.style.animation = 'fadeOut 0.3s ease';
-                setTimeout(() => overlay.remove(), 300);
-            }
+            if (overlay) overlay.remove();
         }
         
-        // Função para mostrar alertas
-        function showAlert(message, type = 'info') {
-            const alertDiv = document.createElement('div');
-            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
-            alertDiv.setAttribute('role', 'alert');
-            alertDiv.innerHTML = `
-                ${message}
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            `;
-            
-            const container = document.querySelector('.container');
-            if (container && container.firstChild) {
-                container.insertBefore(alertDiv, container.firstChild);
-            }
-            
-            setTimeout(() => {
-                alertDiv.style.animation = 'slideInDown 0.5s ease reverse';
-                setTimeout(() => alertDiv.remove(), 500);
-            }, 5000);
+        function showAlert(msg, type = 'info') {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-\${type} alert-dismissible`;
+            alert.innerHTML = `\${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            document.querySelector('.container').insertBefore(alert, document.querySelector('.container').firstChild);
+            setTimeout(() => alert.remove(), 5000);
         }
         
-        // Função para formatar números
         function formatNumber(num) {
-            if (typeof num !== 'number') return num;
-            return num.toLocaleString('pt-BR', {maximumFractionDigits: 4});
+            return typeof num === 'number' ? num.toLocaleString('pt-BR', {maximumFractionDigits: 4}) : num;
         }
         
-        // Função auxiliar para criar gráficos Plotly com verificação
         function createPlotlyChart(divId, graphJSON) {
             return new Promise((resolve, reject) => {
-                // Função para tentar criar o gráfico
                 function attemptPlot() {
                     if (typeof Plotly === 'undefined') {
-                        console.error('Plotly não está carregado');
-                        showAlert('Erro: Biblioteca Plotly não carregou. Verifique sua conexão e recarregue a página.', 'danger');
-                        reject(new Error('Plotly não definido'));
+                        showAlert('Plotly não carregou', 'danger');
+                        reject(new Error('Plotly undefined'));
                         return;
                     }
-                    
                     try {
-                        const graphData = JSON.parse(graphJSON);
-                        Plotly.newPlot(divId, graphData.data, graphData.layout, {responsive: true});
-                        console.log('Gráfico criado com sucesso em:', divId);
+                        const data = JSON.parse(graphJSON);
+                        Plotly.newPlot(divId, data.data, data.layout, {responsive: true});
                         resolve(true);
                     } catch (error) {
-                        console.error('Erro ao criar gráfico:', error);
-                        showAlert('Erro ao renderizar gráfico: ' + error.message, 'danger');
+                        showAlert('Erro ao criar gráfico', 'danger');
                         reject(error);
                     }
                 }
-                
-                // Se Plotly já estiver carregado, criar imediatamente
                 if (typeof Plotly !== 'undefined') {
                     attemptPlot();
                 } else {
-                    // Caso contrário, aguardar até 5 segundos
                     let attempts = 0;
-                    const maxAttempts = 50;
                     const interval = setInterval(() => {
                         attempts++;
                         if (typeof Plotly !== 'undefined') {
                             clearInterval(interval);
                             attemptPlot();
-                        } else if (attempts >= maxAttempts) {
+                        } else if (attempts >= 50) {
                             clearInterval(interval);
-                            console.error('Timeout esperando Plotly carregar');
-                            showAlert('Tempo esgotado aguardando biblioteca de gráficos. Recarregue a página (Ctrl+F5).', 'danger');
-                            reject(new Error('Timeout Plotly'));
+                            showAlert('Timeout Plotly', 'danger');
+                            reject(new Error('Timeout'));
                         }
                     }, 100);
                 }
             });
         }
     </script>
-    
     {% block extra_js %}{% endblock %}
-    
-    <style>
-        @keyframes fadeOut {
-            from { opacity: 1; }
-            to { opacity: 0; }
-        }
-    </style>
 </body>
 </html>

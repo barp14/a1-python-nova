@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block title %}Início - ML Studio{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        text-align: center;
+        padding: 3rem 0;
+        margin-bottom: 3rem;
+    }
+    
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #fff, #f0f0f0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-shadow: 0 0 30px rgba(255,255,255,0.3);
+        margin-bottom: 1rem;
+        animation: fadeInUp 0.8s ease;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.3rem;
+        color: rgba(255, 255, 255, 0.95);
+        font-weight: 400;
+        max-width: 700px;
+        margin: 0 auto 2rem;
+        animation: fadeInUp 0.8s ease 0.2s backwards;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .upload-zone {
+        background: white;
+        border: 3px dashed #667eea;
+        border-radius: 20px;
+        padding: 3rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .upload-zone:hover {
+        border-color: #764ba2;
+        background: rgba(102, 126, 234, 0.05);
+        transform: scale(1.02);
+    }
+    
+    .upload-zone.dragover {
+        background: rgba(102, 126, 234, 0.1);
+        border-color: #764ba2;
+        transform: scale(1.05);
+    }
+    
+    .upload-icon {
+        font-size: 4rem;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 1rem;
+    }
+    
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+    
+    .stat-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <h1 class="hero-title">
+        <i class="bi bi-rocket-takeoff-fill"></i> ML Studio
+    </h1>
+    <p class="hero-subtitle">
+        Arraste seu CSV, explore dados e treine modelos em 3 cliques!
+    </p>
+</div>
+
+<!-- Upload Card -->
+<div class="row justify-content-center mb-4">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-cloud-arrow-up-fill"></i> Carregar Dataset
+            </div>
+            <div class="card-body">
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="upload-zone" id="uploadZone">
+                        <i class="bi bi-file-earmark-arrow-up upload-icon"></i>
+                        <h4>Arraste seu arquivo CSV aqui</h4>
+                        <p class="text-muted mb-3">ou clique para selecionar</p>
+                        <input type="file" id="fileInput" name="file" accept=".csv" style="display: none;" required>
+                        <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('fileInput').click()">
+                            <i class="bi bi-folder2-open"></i> Escolher Arquivo
+                        </button>
+                        <p class="text-muted mt-3 mb-0">
+                            <small><i class="bi bi-info-circle"></i> Tamanho máximo: 100MB</small>
+                        </p>
+                    </div>
+                    
+                    <div id="fileInfo" class="mt-3 p-3 bg-light rounded d-none">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="bi bi-file-earmark-text text-primary"></i>
+                                <span id="fileName" class="ms-2 fw-bold"></span>
+                                <span id="fileSize" class="ms-2 text-muted"></span>
+                            </div>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-upload"></i> Enviar
+                            </button>
+                        </div>
+                        <div class="progress mt-2 d-none" id="uploadProgress" style="height: 8px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </form>
+                
+                <div id="uploadResult" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Feature Grid -->
+<div class="feature-grid">
+    <div class="feature-card" onclick="window.location.href='/data'">
+        <i class="bi bi-table"></i>
+        <h3>Análise de Dados</h3>
+        <p>Explore estatísticas descritivas, valores faltantes e correlações dos seus dados</p>
+    </div>
+    
+    <div class="feature-card" onclick="window.location.href='/visualizations'">
+        <i class="bi bi-graph-up-arrow"></i>
+        <h3>Visualizações</h3>
+        <p>Crie gráficos interativos: scatter, histogramas, boxplots, mapas e muito mais</p>
+    </div>
+    
+    <div class="feature-card" onclick="window.location.href='/ml'">
+        <i class="bi bi-cpu"></i>
+        <h3>Machine Learning</h3>
+        <p>Treine modelos de regressão e classificação com ajuste automático de hiperparâmetros</p>
+    </div>
+    
+    <div class="feature-card" onclick="window.location.href='/models'">
+        <i class="bi bi-box-seam"></i>
+        <h3>Modelos Salvos</h3>
+        <p>Gerencie seus modelos treinados e faça predições em novos dados</p>
+    </div>
+</div>
+
+<!-- Stats Section -->
+<div class="row mt-5">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="bi bi-lightning-charge-fill" style="font-size: 2rem; color: #667eea;"></i>
+            <div class="stat-number">10+</div>
+            <p class="text-muted mb-0">Tipos de Gráficos</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="bi bi-cpu-fill" style="font-size: 2rem; color: #764ba2;"></i>
+            <div class="stat-number">7</div>
+            <p class="text-muted mb-0">Modelos ML</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="bi bi-gear-fill" style="font-size: 2rem; color: #f093fb;"></i>
+            <div class="stat-number">Auto</div>
+            <p class="text-muted mb-0">Hiperparâmetros</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <i class="bi bi-speedometer2" style="font-size: 2rem; color: #38ef7d;"></i>
+            <div class="stat-number">Fast</div>
+            <p class="text-muted mb-0">Processamento</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    const uploadForm = document.getElementById('uploadForm');
+    const fileInfo = document.getElementById('fileInfo');
+    const uploadProgress = document.getElementById('uploadProgress');
+    
+    // Drag and drop
+    uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadZone.classList.add('dragover');
+    });
+    
+    uploadZone.addEventListener('dragleave', () => {
+        uploadZone.classList.remove('dragover');
+    });
+    
+    uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            showFileInfo(files[0]);
+        }
+    });
+    
+    // File input change
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            showFileInfo(e.target.files[0]);
+        }
+    });
+    
+    function showFileInfo(file) {
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        
+        fileName.textContent = file.name;
+        fileSize.textContent = `(${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+        fileInfo.classList.remove('d-none');
+    }
+    
+    // Form submit
+    uploadForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const formData = new FormData(uploadForm);
+        uploadProgress.classList.remove('d-none');
+        
+        try {
+            showLoading('Enviando arquivo...');
+            
+            const response = await fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            hideLoading();
+            
+            if (response.ok) {
+                showAlert(`
+                    <i class="bi bi-check-circle-fill"></i> 
+                    <strong>Sucesso!</strong> Dataset carregado com ${data.rows} linhas e ${data.columns} colunas.
+                `, 'success');
+                
+                setTimeout(() => {
+                    window.location.href = '/data';
+                }, 1500);
+            } else {
+                showAlert(`<i class="bi bi-x-circle-fill"></i> <strong>Erro:</strong> ${data.error}`, 'danger');
+            }
+        } catch (error) {
+            hideLoading();
+            showAlert(`<i class="bi bi-exclamation-triangle-fill"></i> <strong>Erro:</strong> ${error.message}`, 'danger');
+        } finally {
+            uploadProgress.classList.add('d-none');
+        }
+    });
+</script>
+{% endblock %}

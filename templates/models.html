@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}Modelos - ML & Data Analysis{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2><i class="bi bi-folder"></i> Gerenciamento de Modelos</h2>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-list"></i> Modelos Salvos
+                <button class="btn btn-sm btn-light float-end" onclick="loadModels()">
+                    <i class="bi bi-arrow-clockwise"></i> Atualizar
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="modelsDiv"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-cpu"></i> Fazer Predições
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Selecione o Modelo</label>
+                            <select id="modelSelect" class="form-select"></select>
+                        </div>
+                        
+                        <div id="predictionForm"></div>
+                        
+                        <button id="predictBtn" class="btn btn-success w-100" disabled>
+                            <i class="bi bi-arrow-right-circle"></i> Fazer Predição
+                        </button>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">Resultado da Predição</div>
+                            <div class="card-body">
+                                <div id="predictionResult"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let models = [];
+let selectedModelMetadata = null;
+
+async function loadModels() {
+    try {
+        const response = await fetch('/api/models/list');
+        const data = await response.json();
+        
+        if (response.ok) {
+            models = data.models;
+            
+            if (models.length === 0) {
+                document.getElementById('modelsDiv').innerHTML = 
+                    '<div class="alert alert-info">Nenhum modelo salvo encontrado. Treine um modelo na aba Machine Learning.</div>';
+                document.getElementById('modelSelect').innerHTML = '<option value="">Nenhum modelo disponível</option>';
+                return;
+            }
+            
+            // Tabela de modelos
+            let html = `
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Tipo</th>
+                            <th>Tarefa</th>
+                            <th>Target</th>
+                            <th>Features</th>
+                            <th>Treinado em</th>
+                            <th>Métricas</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            models.forEach(model => {
+                const metricsStr = Object.keys(model.metrics || {})
+                    .map(k => `${k}: ${formatNumber(model.metrics[k])}`)
+                    .join('<br>');
+                
+                html += `
+                    <tr>
+                        <td><strong>${model.name}</strong></td>
+                        <td>${model.type}</td>
+                        <td><span class="badge bg-${model.task === 'regression' ? 'primary' : 'success'}">${model.task}</span></td>
+                        <td>${model.target}</td>
+                        <td>${model.features_count}</td>
+                        <td>${new Date(model.trained_at).toLocaleString('pt-BR')}</td>
+                        <td><small>${metricsStr}</small></td>
+                        <td>
+                            <button class="btn btn-sm btn-info" onclick="viewDetails('${model.name}')">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteModel('${model.name}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('modelsDiv').innerHTML = html;
+            
+            // Atualizar select de predição
+            document.getElementById('modelSelect').innerHTML = 
+                '<option value="">Selecione um modelo...</option>' +
+                models.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+        }
+    } catch (error) {
+        showAlert('Erro ao carregar modelos: ' + error.message, 'danger');
+    }
+}
+
+async function viewDetails(modelName) {
+    try {
+        const response = await fetch(`/api/models/${modelName}`);
+        const data = await response.json();
+        
+        if (response.ok) {
+            const modalHtml = `
+                <div class="modal fade" id="detailsModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Detalhes do Modelo: ${modelName}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <h6>Metadados:</h6>
+                                <pre>${JSON.stringify(data.metadata, null, 2)}</pre>
+                                <h6>Pipeline:</h6>
+                                <pre>${data.pipeline}</pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            const modal = new bootstrap.Modal(document.getElementById('detailsModal'));
+            modal.show();
+            
+            document.getElementById('detailsModal').addEventListener('hidden.bs.modal', function () {
+                this.remove();
+            });
+        }
+    } catch (error) {
+        showAlert('Erro ao carregar detalhes', 'danger');
+    }
+}
+
+async function deleteModel(modelName) {
+    if (!confirm(`Tem certeza que deseja deletar o modelo "${modelName}"?`)) return;
+    
+    try {
+        const response = await fetch(`/api/models/${modelName}/delete`, {
+            method: 'DELETE'
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            showAlert('Modelo deletado com sucesso!', 'success');
+            loadModels();
+        } else {
+            showAlert('Erro ao deletar: ' + data.error, 'danger');
+        }
+    } catch (error) {
+        showAlert('Erro: ' + error.message, 'danger');
+    }
+}
+
+document.getElementById('modelSelect').addEventListener('change', async function() {
+    const modelName = this.value;
+    if (!modelName) {
+        document.getElementById('predictionForm').innerHTML = '';
+        document.getElementById('predictBtn').disabled = true;
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/api/models/${modelName}`);
+        const data = await response.json();
+        
+        if (response.ok) {
+            selectedModelMetadata = data.metadata;
+            const features = data.metadata.features || [];
+            
+            let html = '<h6>Insira os valores das features:</h6>';
+            features.forEach(feature => {
+                html += `
+                    <div class="mb-2">
+                        <label class="form-label"><small>${feature}</small></label>
+                        <input type="text" class="form-control form-control-sm" id="feature_${feature}" placeholder="${feature}">
+                    </div>
+                `;
+            });
+            
+            document.getElementById('predictionForm').innerHTML = html;
+            document.getElementById('predictBtn').disabled = false;
+        }
+    } catch (error) {
+        showAlert('Erro ao carregar modelo', 'danger');
+    }
+});
+
+document.getElementById('predictBtn').addEventListener('click', async function() {
+    const modelName = document.getElementById('modelSelect').value;
+    if (!modelName || !selectedModelMetadata) return;
+    
+    const features = selectedModelMetadata.features || [];
+    const inputData = {};
+    
+    for (const feature of features) {
+        const value = document.getElementById(`feature_${feature}`).value;
+        if (!value) {
+            showAlert(`Por favor, preencha o campo: ${feature}`, 'warning');
+            return;
+        }
+        inputData[feature] = isNaN(value) ? value : parseFloat(value);
+    }
+    
+    try {
+        const response = await fetch('/api/predict', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                model_name: modelName,
+                data: inputData
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            document.getElementById('predictionResult').innerHTML = `
+                <div class="alert alert-success">
+                    <h5>Predição:</h5>
+                    <h2>${formatNumber(data.predictions[0])}</h2>
+                    <hr>
+                    <p><small>Modelo: ${data.model_used}</small></p>
+                </div>
+            `;
+        } else {
+            showAlert('Erro: ' + data.error, 'danger');
+        }
+    } catch (error) {
+        showAlert('Erro: ' + error.message, 'danger');
+    }
+});
+
+document.addEventListener('DOMContentLoaded', loadModels);
+</script>
+{% endblock %}

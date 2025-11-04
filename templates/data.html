@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Dados - ML & Data Analysis{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2><i class="bi bi-table"></i> Visualização e Análise de Dados</h2>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> Informações do Dataset
+            </div>
+            <div class="card-body">
+                <div id="datasetInfo" class="row"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-eye"></i> Prévia dos Dados
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="nRows" class="form-label">Número de linhas:</label>
+                    <input type="number" id="nRows" class="form-control" value="10" min="5" max="100" style="width: 150px;">
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover" id="previewTable">
+                        <thead></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clipboard-data"></i> Resumo EDA
+            </div>
+            <div class="card-body">
+                <div id="edaSummary"></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-exclamation-triangle"></i> Valores Ausentes
+            </div>
+            <div class="card-body">
+                <div id="missingAnalysis"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-3">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-list-columns"></i> Informações das Colunas
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm" id="columnsTable">
+                        <thead>
+                            <tr>
+                                <th>Coluna</th>
+                                <th>Tipo</th>
+                                <th>Únicos</th>
+                                <th>Ausentes</th>
+                                <th>% Ausentes</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function loadDatasetInfo() {
+    try {
+        const response = await fetch('/api/dataset/info');
+        const data = await response.json();
+        
+        if (response.ok) {
+            document.getElementById('datasetInfo').innerHTML = `
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-value">${data.rows.toLocaleString()}</div>
+                        <div class="metric-label">Linhas</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-value">${data.columns}</div>
+                        <div class="metric-label">Colunas</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="metric-card">
+                        <div class="metric-label">Arquivo</div>
+                        <div style="font-size: 1.2rem; color: var(--primary-color);">${data.filename}</div>
+                    </div>
+                </div>
+            `;
+        }
+    } catch (error) {
+        showAlert('Erro ao carregar informações', 'danger');
+    }
+}
+
+async function loadPreview() {
+    const nRows = document.getElementById('nRows').value;
+    
+    try {
+        const response = await fetch(`/api/dataset/preview?n_rows=${nRows}`);
+        const data = await response.json();
+        
+        if (response.ok && data.data.length > 0) {
+            const thead = document.querySelector('#previewTable thead');
+            const tbody = document.querySelector('#previewTable tbody');
+            
+            // Header
+            thead.innerHTML = '<tr>' + data.columns.map(col => `<th>${col}</th>`).join('') + '</tr>';
+            
+            // Body
+            tbody.innerHTML = data.data.map(row => 
+                '<tr>' + data.columns.map(col => `<td>${row[col]}</td>`).join('') + '</tr>'
+            ).join('');
+        }
+    } catch (error) {
+        showAlert('Erro ao carregar prévia', 'danger');
+    }
+}
+
+async function loadEDA() {
+    try {
+        const response = await fetch('/api/dataset/eda');
+        const data = await response.json();
+        
+        if (response.ok) {
+            const summary = data.summary;
+            document.getElementById('edaSummary').innerHTML = `
+                <table class="table table-sm">
+                    <tr><td><strong>Total de Linhas</strong></td><td>${summary.rows.toLocaleString()}</td></tr>
+                    <tr><td><strong>Total de Colunas</strong></td><td>${summary.columns}</td></tr>
+                    <tr><td><strong>Colunas Numéricas</strong></td><td>${summary.numeric_columns}</td></tr>
+                    <tr><td><strong>Colunas Categóricas</strong></td><td>${summary.categorical_columns}</td></tr>
+                    <tr><td><strong>Valores Ausentes</strong></td><td>${summary.missing_values.toLocaleString()}</td></tr>
+                    <tr><td><strong>Linhas Duplicadas</strong></td><td>${summary.duplicate_rows}</td></tr>
+                    <tr><td><strong>Uso de Memória</strong></td><td>${summary.memory_usage.toFixed(2)} MB</td></tr>
+                </table>
+            `;
+            
+            // Colunas
+            const tbody = document.querySelector('#columnsTable tbody');
+            tbody.innerHTML = data.columns_info.map(col => `
+                <tr>
+                    <td><strong>${col.name}</strong></td>
+                    <td>${col.dtype}</td>
+                    <td>${col.unique}</td>
+                    <td>${col.missing}</td>
+                    <td>${col.missing_pct.toFixed(2)}%</td>
+                </tr>
+            `).join('');
+        }
+    } catch (error) {
+        showAlert('Erro ao carregar EDA', 'danger');
+    }
+}
+
+async function loadMissing() {
+    try {
+        const response = await fetch('/api/dataset/missing');
+        const data = await response.json();
+        
+        if (response.ok) {
+            if (data.has_missing) {
+                let html = '<table class="table table-sm"><thead><tr><th>Coluna</th><th>Contagem</th><th>%</th></tr></thead><tbody>';
+                data.missing_data.forEach(item => {
+                    html += `<tr><td>${item.column}</td><td>${item.count}</td><td>${item.percentage.toFixed(2)}%</td></tr>`;
+                });
+                html += '</tbody></table>';
+                document.getElementById('missingAnalysis').innerHTML = html;
+            } else {
+                document.getElementById('missingAnalysis').innerHTML = '<div class="alert alert-success">Nenhum valor ausente detectado!</div>';
+            }
+        }
+    } catch (error) {
+        showAlert('Erro ao carregar análise de ausentes', 'danger');
+    }
+}
+
+// Load on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadDatasetInfo();
+    loadPreview();
+    loadEDA();
+    loadMissing();
+});
+
+document.getElementById('nRows').addEventListener('change', loadPreview);
+</script>
+{% endblock %}

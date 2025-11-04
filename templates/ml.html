@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Machine Learning - ML & Data Analysis{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2><i class="bi bi-cpu"></i> Machine Learning</h2>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Configuração do Modelo</div>
+            <div class="card-body">
+                <form id="mlForm">
+                    <div class="mb-3">
+                        <label class="form-label">Coluna Alvo (Target)</label>
+                        <select id="targetCol" class="form-select" required></select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de Modelo</label>
+                        <select id="modelType" class="form-select" required></select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Tamanho do Teste (%)</label>
+                        <input type="number" id="testSize" class="form-control" value="20" min="10" max="50">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Random State</label>
+                        <input type="number" id="randomState" class="form-control" value="42">
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="useTuning">
+                        <label class="form-check-label" for="useTuning">
+                            Ajuste de Hiperparâmetros (GridSearchCV)
+                        </label>
+                    </div>
+                    
+                    <div class="mb-3" id="cvFoldsDiv" style="display: none;">
+                        <label class="form-label">CV Folds</label>
+                        <input type="number" id="cvFolds" class="form-control" value="5" min="3" max="10">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Nome do Modelo</label>
+                        <input type="text" id="modelName" class="form-control" placeholder="Auto-gerado">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-play-fill"></i> Treinar Modelo
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">Resultados do Treinamento</div>
+            <div class="card-body">
+                <div class="loading" id="trainLoading">
+                    <div class="spinner-border text-primary"></div>
+                    <p>Treinando modelo... Isso pode levar alguns minutos.</p>
+                </div>
+                <div id="resultsDiv"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let columns = [];
+
+const regressionModels = [
+    "LinearRegression", "Ridge", "Lasso",
+    "RandomForestRegressor", "GradientBoostingRegressor",
+    "DecisionTreeRegressor", "SVR"
+];
+
+const classificationModels = [
+    "LogisticRegression", "RandomForestClassifier",
+    "DecisionTreeClassifier", "SVC"
+];
+
+async function loadColumns() {
+    try {
+        const response = await fetch('/api/dataset/info');
+        const data = await response.json();
+        if (response.ok) {
+            columns = data.column_names;
+            const targetSelect = document.getElementById('targetCol');
+            targetSelect.innerHTML = '<option value="">Selecione...</option>' + 
+                columns.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+    } catch (error) {
+        showAlert('Erro ao carregar colunas', 'danger');
+    }
+}
+
+document.getElementById('targetCol').addEventListener('change', async function() {
+    const target = this.value;
+    if (!target) return;
+    
+    // Detectar tipo de tarefa consultando o backend
+    try {
+        const response = await fetch('/api/dataset/eda');
+        const data = await response.json();
+        
+        if (response.ok) {
+            const colInfo = data.columns_info.find(c => c.name === target);
+            const isNumeric = colInfo && (colInfo.dtype.includes('int') || colInfo.dtype.includes('float'));
+            
+            const modelSelect = document.getElementById('modelType');
+            const models = isNumeric ? regressionModels : classificationModels;
+            
+            modelSelect.innerHTML = models.map(m => `<option value="${m}">${m}</option>`).join('');
+            
+            showAlert(`Tarefa detectada: ${isNumeric ? 'Regressão' : 'Classificação'}`, 'info');
+        }
+    } catch (error) {
+        console.error(error);
+    }
+});
+
+document.getElementById('useTuning').addEventListener('change', function() {
+    document.getElementById('cvFoldsDiv').style.display = this.checked ? 'block' : 'none';
+});
+
+document.getElementById('mlForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const target = document.getElementById('targetCol').value;
+    const modelType = document.getElementById('modelType').value;
+    const testSize = parseInt(document.getElementById('testSize').value) / 100;
+    const randomState = parseInt(document.getElementById('randomState').value);
+    const useTuning = document.getElementById('useTuning').checked;
+    const cvFolds = parseInt(document.getElementById('cvFolds').value);
+    const modelName = document.getElementById('modelName').value;
+    
+    if (!target || !modelType) {
+        showAlert('Por favor, preencha todos os campos obrigatórios', 'warning');
+        return;
+    }
+    
+    showLoading('trainLoading');
+    document.getElementById('resultsDiv').innerHTML = '';
+    
+    try {
+        const response = await fetch('/api/ml/train', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                target: target,
+                model_type: modelType,
+                test_size: testSize,
+                random_state: randomState,
+                use_tuning: useTuning,
+                cv_folds: cvFolds,
+                model_name: modelName
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.success) {
+            let html = `
+                <div class="alert alert-success">
+                    <h5>Modelo treinado com sucesso!</h5>
+                    <p><strong>Nome:</strong> ${data.model_name}</p>
+                </div>
+                
+                <h5>Métricas de Desempenho</h5>
+                <table class="table table-bordered">
+            `;
+            
+            for (const [key, value] of Object.entries(data.metrics)) {
+                if (key !== 'confusion_matrix') {
+                    html += `<tr><td><strong>${key.toUpperCase()}</strong></td><td>${formatNumber(value)}</td></tr>`;
+                }
+            }
+            
+            html += '</table>';
+            
+            if (data.best_params && Object.keys(data.best_params).length > 0) {
+                html += '<h5>Melhores Parâmetros (GridSearchCV)</h5><pre>' + 
+                    JSON.stringify(data.best_params, null, 2) + '</pre>';
+            }
+            
+            document.getElementById('resultsDiv').innerHTML = html;
+            
+            // Plotar gráficos
+            if (data.plot1) {
+                const plotDiv = document.createElement('div');
+                plotDiv.id = 'plot1';
+                plotDiv.style.marginTop = '20px';
+                document.getElementById('resultsDiv').appendChild(plotDiv);
+                await createPlotlyChart('plot1', data.plot1);
+            }
+            
+            if (data.plot2) {
+                const plotDiv2 = document.createElement('div');
+                plotDiv2.id = 'plot2';
+                plotDiv2.style.marginTop = '20px';
+                document.getElementById('resultsDiv').appendChild(plotDiv2);
+                await createPlotlyChart('plot2', data.plot2);
+            }
+            
+            if (data.importance_plot) {
+                const plotDiv3 = document.createElement('div');
+                plotDiv3.id = 'plot3';
+                plotDiv3.style.marginTop = '20px';
+                document.getElementById('resultsDiv').appendChild(plotDiv3);
+                await createPlotlyChart('plot3', data.importance_plot);
+            }
+            
+            showAlert('Modelo salvo com sucesso!', 'success');
+        } else {
+            showAlert('Erro: ' + (data.error || 'Erro desconhecido'), 'danger');
+            if (data.traceback) {
+                document.getElementById('resultsDiv').innerHTML = `<pre>${data.traceback}</pre>`;
+            }
+        }
+    } catch (error) {
+        showAlert('Erro: ' + error.message, 'danger');
+    } finally {
+        hideLoading('trainLoading');
+    }
+});
+
+document.addEventListener('DOMContentLoaded', loadColumns);
+</script>
+{% endblock %}

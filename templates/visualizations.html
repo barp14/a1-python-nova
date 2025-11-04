@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Visualizações - ML & Data Analysis{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h2><i class="bi bi-bar-chart"></i> Visualizações Interativas</h2>
+        <hr>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">Configurações</div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Tipo de Gráfico</label>
+                    <select id="plotType" class="form-select">
+                        <option value="scatter">Dispersão</option>
+                        <option value="histogram">Histograma</option>
+                        <option value="box">Box Plot</option>
+                        <option value="violin">Violino</option>
+                        <option value="bar">Barras</option>
+                        <option value="pie">Pizza</option>
+                        <option value="line">Linha</option>
+                        <option value="correlation">Correlação</option>
+                        <option value="map">Mapa Geográfico</option>
+                    </select>
+                </div>
+                
+                <div id="plotControls"></div>
+                
+                <button id="createPlotBtn" class="btn btn-primary w-100">Criar Gráfico</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-header">Visualização</div>
+            <div class="card-body">
+                <div class="loading" id="plotLoading">
+                    <div class="spinner-border text-primary"></div>
+                    <p>Gerando gráfico...</p>
+                </div>
+                <div id="plotDiv"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let columns = [];
+
+async function loadColumns() {
+    try {
+        const response = await fetch('/api/dataset/info');
+        const data = await response.json();
+        if (response.ok) {
+            columns = data.column_names;
+            updateControls();
+        }
+    } catch (error) {
+        showAlert('Erro ao carregar colunas', 'danger');
+    }
+}
+
+function updateControls() {
+    const plotType = document.getElementById('plotType').value;
+    let html = '';
+    
+    if (['scatter', 'box', 'violin', 'line'].includes(plotType)) {
+        html += `
+            <div class="mb-3">
+                <label class="form-label">Eixo X</label>
+                <select id="xCol" class="form-select">
+                    ${columns.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Eixo Y</label>
+                <select id="yCol" class="form-select">
+                    ${columns.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+            </div>
+        `;
+    } else if (['histogram', 'bar', 'pie'].includes(plotType)) {
+        html += `
+            <div class="mb-3">
+                <label class="form-label">Coluna</label>
+                <select id="xCol" class="form-select">
+                    ${columns.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+            </div>
+        `;
+    } else if (plotType === 'map') {
+        html += `
+            <div class="mb-3">
+                <label class="form-label">Latitude</label>
+                <select id="latCol" class="form-select">
+                    ${columns.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Longitude</label>
+                <select id="lonCol" class="form-select">
+                    ${columns.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+            </div>
+        `;
+    }
+    
+    if (plotType !== 'correlation' && plotType !== 'map') {
+        html += `
+            <div class="mb-3">
+                <label class="form-label">Colorir por (opcional)</label>
+                <select id="colorCol" class="form-select">
+                    <option value="">Nenhum</option>
+                    ${columns.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+            </div>
+        `;
+    }
+    
+    document.getElementById('plotControls').innerHTML = html;
+}
+
+async function createPlot() {
+    const plotType = document.getElementById('plotType').value;
+    
+    showLoading('plotLoading');
+    document.getElementById('plotDiv').innerHTML = '';
+    
+    try {
+        let response, data;
+        
+        if (plotType === 'correlation') {
+            response = await fetch('/api/visualizations/correlation');
+            data = await response.json();
+            
+            if (response.ok) {
+                await createPlotlyChart('plotDiv', data.graph);
+            }
+        } else if (plotType === 'map') {
+            const latCol = document.getElementById('latCol').value;
+            const lonCol = document.getElementById('lonCol').value;
+            
+            response = await fetch('/api/visualizations/map', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({lat_col: latCol, lon_col: lonCol})
+            });
+            data = await response.json();
+            
+            if (response.ok) {
+                await createPlotlyChart('plotDiv', data.graph);
+            }
+        } else {
+            const xCol = document.getElementById('xCol')?.value;
+            const yCol = document.getElementById('yCol')?.value;
+            const colorCol = document.getElementById('colorCol')?.value;
+            
+            response = await fetch('/api/visualizations/plot', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    plot_type: plotType,
+                    x_col: xCol,
+                    y_col: yCol,
+                    color_col: colorCol || null
+                })
+            });
+            data = await response.json();
+            
+            if (response.ok) {
+                await createPlotlyChart('plotDiv', data.graph);
+            }
+        }
+        
+        if (!response.ok) {
+            showAlert(data.error || 'Erro ao criar gráfico', 'danger');
+        }
+    } catch (error) {
+        showAlert('Erro: ' + error.message, 'danger');
+    } finally {
+        hideLoading('plotLoading');
+    }
+}
+
+document.getElementById('plotType').addEventListener('change', updateControls);
+document.getElementById('createPlotBtn').addEventListener('click', createPlot);
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadColumns();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+models_pipeline.joblib
+saved_models/
+env/
+venv/
+.venv/
+*.egg-info/
+.ipynb_checkpoints/
+.streamlit/
+.DS_Store
+*.log
